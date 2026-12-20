@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMail — machastore.web.id</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e6ebf2;
+      --surface: #e6ebf2;
+      --text: #3c4657;
+      --muted: #7c8798;
+      --primary: #3b82f6;
+      --primary-soft: #6ea8fe;
+      --danger: #e5484d;
+      --shadow-light: #ffffff;
+      --shadow-dark: #c5ceda;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Neumorphism utility shadows */
+    .neu-raised {
+      background: var(--surface);
+      box-shadow: 7px 7px 14px var(--shadow-dark), -7px -7px 14px var(--shadow-light);
+    }
+    .neu-raised-sm {
+      background: var(--surface);
+      box-shadow: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+    }
+    .neu-inset {
+      background: var(--surface);
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      filter: drop-shadow(0 3px 6px rgba(59, 130, 246, 0.25));
+    }
+    .brand-text {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #4f8ef7;
+      letter-spacing: -0.02em;
+    }
+    .gear-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #8ab4f8;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s ease, color 0.15s ease;
+    }
+    .gear-btn:hover { color: var(--primary); transform: translateY(-50%) rotate(30deg); }
+
+    /* Main Card */
+    .card {
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-label {
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #5b6577;
+    }
+
+    /* Email row */
+    .email-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .email-display {
+      flex: 1;
+      border-radius: var(--radius-md);
+      padding: 15px 14px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: all;
+    }
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      border: none;
+      color: #3c4657;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.12s ease;
+    }
+    .icon-btn:active {
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    }
+
+    /* Inline "+ New" Form */
+    .new-form {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 2px;
+    }
+    .new-form.open { display: flex; }
+    .neu-input, .neu-select {
+      width: 100%;
+      border: none;
+      outline: none;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .neu-input::placeholder { color: #8c96a6; }
+    .neu-select {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6577' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+    }
+
+    .form-actions, .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .neu-btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .neu-btn:active {
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    }
+    .text-primary { color: var(--primary); }
+    .text-danger { color: var(--danger); }
+
+    /* Inbox Section */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-top: 6px;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #495366;
+    }
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 4px;
+    }
+    .status-dot.offline { background: var(--danger); }
+
+    .inbox-card {
+      border-radius: var(--radius-lg);
+      min-height: 250px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .inbox-list {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .empty-inbox {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+      gap: 14px;
+      color: #8c96a6;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+    @keyframes mailPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .mail-pulse-icon {
+      animation: mailPulse 2s ease-in-out infinite;
+    }
+
+    /* Kartu Inbox Neumorphism + Garis Biru Kiri */
+    .mail-item {
+      position: relative;
+      padding: 14px 16px 14px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      overflow: hidden;
+    }
+    .mail-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--primary);
+    }
+    .mail-item:active {
+      transform: scale(0.985);
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    }
+    .mail-sender {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mail-subject {
+      font-size: 0.84rem;
+      color: #5b6577;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mail-time {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 7px;
+      display: block;
+    }
+
+    /* OTP Banner */
+    .otp-banner {
+      margin: 12px 16px 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .otp-code-text {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--primary);
+    }
+    .otp-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #4f5b6e;
+      display: block;
+    }
+
+    /* Reader View */
+    .reader-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(197, 206, 218, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .reader-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .reader-subject { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .reader-meta { font-size: 0.78rem; color: var(--muted); }
+    .reader-iframe-wrap {
+      background: #ffffff;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      overflow: hidden;
+    }
+    .reader-iframe {
+      width: 100%;
+      min-height: 460px;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+    .reader-text {
+      padding: 18px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    /* Admin View */
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input { padding-right: 44px; text-align: center; }
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      border: none;
+      background: transparent;
+      color: #6b7688;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    /* Views toggle */
+    .view { display: none; flex-direction: column; gap: 20px; }
+    .view.active { display: flex; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #3c4657;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(60, 70, 87, 0.28);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header Persis TMail + Gear Icon -->
+    <header>
+      <div class="brand" id="brandHome" title="Kembali ke Inbox">
+        <div class="brand-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/>
+          </svg>
+        </div>
+        <span class="brand-text">TMail</span>
+      </div>
+      <button class="gear-btn" id="btnSettings" title="Admin Login">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- VIEW 1: PUBLIC TEMP MAIL -->
+    <div id="viewMain" class="view active">
+      <!-- Kartu Alamat Email -->
+      <section class="card neu-raised">
+        <div class="card-label">Your Temporary Email</div>
+        <div class="email-row">
+          <div id="emailDisplay" class="email-display neu-inset">loading@machastore.web.id</div>
+          <button id="btnCopy" class="icon-btn neu-raised-sm" title="Salin Alamat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Form "+ New" -->
+        <div id="newForm" class="new-form">
+          <input id="usernameInput" type="text" class="neu-input neu-inset" placeholder="Enter Username" maxlength="32" autocomplete="off" />
+          <select id="domainSelect" class="neu-select neu-inset">
+            <option value="machastore.web.id">@machastore.web.id</option>
+          </select>
+          <div class="form-actions">
+            <button id="btnCreate" class="neu-btn neu-raised-sm text-primary">Buat</button>
+            <button id="btnRandom" class="neu-btn neu-raised-sm">Acak</button>
+            <button id="btnCancel" class="neu-btn neu-raised-sm text-danger">Batal</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Baris 3 Tombol Aksi -->
+      <section class="action-row" id="actionRow">
+        <button id="btnRefresh" class="neu-btn neu-raised-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+          Refresh
+        </button>
+        <button id="btnToggleNew" class="neu-btn neu-raised-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New
+        </button>
+        <button id="btnDeleteInbox" class="neu-btn neu-raised-sm text-danger">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+          </svg>
+          Delete
+        </button>
+      </section>
+
+      <!-- Header Inbox + Indikator Polling -->
+      <div class="section-header">
+        <div class="section-title">Inbox</div>
+        <div class="mini-controls">
+          <span><span id="statusDot" class="status-dot"></span><span id="statusText">10s</span></span>
+        </div>
+      </div>
+
+      <!-- Kartu Inbox / Reader -->
+      <section class="inbox-card neu-raised" id="inboxContainer">
+        <div class="empty-inbox">
+          <svg class="mail-pulse-icon" width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+          <span>Waiting for Incoming Messages...</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: ADMIN LOGIN -->
+    <div id="viewAdminLogin" class="view">
+      <section class="card neu-raised" style="padding: 32px 22px; gap: 20px;">
+        <h2 style="text-align:center; font-size:1.35rem; font-weight:700; color:#495366;">Admin Login</h2>
+        <div class="password-wrap">
+          <input id="adminPassInput" type="password" class="neu-input neu-inset" placeholder="Password" autocomplete="current-password" />
+          <button type="button" class="eye-btn" id="btnTogglePass" title="Lihat/Sembunyikan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+          </button>
+        </div>
+        <button id="btnAdminLogin" class="neu-btn neu-raised-sm text-primary" style="padding: 14px;">Login</button>
+        <button id="btnBackMain" class="neu-btn neu-raised-sm" style="font-size:0.8rem; padding:10px;">← Kembali ke TMail</button>
+      </section>
+    </div>
+
+    <!-- VIEW 3: ADMIN DASHBOARD -->
+    <div id="viewAdminDash" class="view">
+      <section class="card neu-raised">
+        <div class="card-label" style="font-weight:700; font-size:1.05rem;">Admin Dashboard</div>
+        <div class="stat-grid">
+          <div class="stat-box neu-inset">
+            <div class="stat-val" id="adminStatCount">0</div>
+            <div class="stat-lbl">Pesan Aktif</div>
+          </div>
+          <div class="stat-box neu-inset">
+            <div class="stat-val" style="font-size:1rem; padding-top:4px;">24 Jam</div>
+            <div class="stat-lbl">Auto-Cleanup</div>
+          </div>
+        </div>
+        <button id="btnAdminPurge" class="neu-btn neu-raised-sm text-danger">🗑 Hapus Semua Pesan Inbox Ini</button>
+        <button id="btnAdminLogout" class="neu-btn neu-raised-sm">Logout Admin</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-card neu-raised">
+      <div style="font-weight:700; font-size:1rem;" id="confirmTitle">Konfirmasi</div>
+      <div style="font-size:0.86rem; color:var(--muted);" id="confirmText">Apakah Anda yakin?</div>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="neu-btn neu-raised-sm">Batal</button>
+        <button id="confirmOk" class="neu-btn neu-raised-sm text-danger">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Disalin!</div>
+
+  <script>
+    const API_BASE = 'https://api-mail.machastore.web.id';
+    const DEFAULT_DOMAIN = 'machastore.web.id';
+    const POLL_SECONDS = 10;
+
+    let currentPrefix = localStorage.getItem('tm_prefix') || randomPrefix();
+    let currentDomain = localStorage.getItem('tm_domain') || DEFAULT_DOMAIN;
+    let emailsCache = [];
+    let knownIds = new Set();
+    let firstLoad = false;
+    let readingEmail = null;
+    let countdown = POLL_SECONDS;
+    let adminToken = sessionStorage.getItem('tm_admin_token') || '';
+    let pendingConfirm = null;
+
+    const viewMain = document.getElementById('viewMain');
+    const viewAdminLogin = document.getElementById('viewAdminLogin');
+    const viewAdminDash = document.getElementById('viewAdminDash');
+    const emailDisplay = document.getElementById('emailDisplay');
+    const newForm = document.getElementById('newForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const domainSelect = document.getElementById('domainSelect');
+    const inboxContainer = document.getElementById('inboxContainer');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const toastEl = document.getElementById('toast');
+
+    function getAddress() { return `${currentPrefix}@${currentDomain}`; }
+
+    function randomPrefix() {
+      const words = ['famanio', 'macha', 'awan', 'mint', 'soft', 'kilo', 'rapi', 'mini'];
+      return words[Math.floor(Math.random() * words.length)] + Math.random().toString(36).slice(2, 5);
+    }
+
+    function sanitizePrefix(val) {
+      return val.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 32) || randomPrefix();
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function showView(viewEl) {
+      [viewMain, viewAdminLogin, viewAdminDash].forEach(v => v.classList.remove('active'));
+      viewEl.classList.add('active');
+    }
+
+    function askConfirm(title, text, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      pendingConfirm = onOk;
+      document.getElementById('confirmModal').classList.add('show');
+    }
+    document.getElementById('confirmCancel').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('show');
+      pendingConfirm = null;
+    });
+    document.getElementById('confirmOk').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('show');
+      if (pendingConfirm) pendingConfirm();
+      pendingConfirm = null;
+    });
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const playNote = (freq, start, duration, volume = 0.14) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.0001, now + start);
+          gain.gain.linearRampToValueAtTime(volume, now + start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + duration);
+        };
+        playNote(783.99, 0.00, 0.22, 0.12);
+        playNote(1046.50, 0.09, 0.28, 0.15);
+        playNote(1318.51, 0.19, 0.42, 0.13);
+      } catch {}
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function formatTime(unix) {
+      if (!unix) return '';
+      return new Date(unix * 1000).toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).replace(/:/g, '.');
+    }
+
+    function formatSender(sender) {
+      if (!sender) return 'Unknown';
+      const raw = sender.replace(/<[^>]+>/g, '').trim();
+      const s = sender.toLowerCase();
+      if (s.includes('anthropic') || s.includes('claude')) return 'Anthropic';
+      if (s.includes('google')) return 'Google';
+      if (s.includes('github')) return 'GitHub';
+      if (s.includes('openai')) return 'OpenAI';
+      if (s.includes('discord')) return 'Discord';
+      if (s.includes('meta') || s.includes('facebook')) return 'Facebook';
+      if (s.includes('instagram')) return 'Instagram';
+      if (raw && !raw.includes('+') && !raw.includes('bounces') && raw.length < 40) return raw;
+      const matchDomain = s.match(/@(?:[a-z0-9-]+\.)*([a-z0-9-]+)\.[a-z]{2,}/);
+      if (matchDomain && matchDomain[1]) {
+        const d = matchDomain[1];
+        return d.charAt(0).toUpperCase() + d.slice(1);
+      }
+      return raw || sender;
+    }
+
+    function decodeQuotedPrintable(str) {
+      if (!str) return '';
+      if (!str.includes('=3D') && !str.includes('=\r\n') && !str.includes('=\n')) return str;
+      let cleaned = str.replace(/=\r?\n/g, '');
+      try {
+        cleaned = cleaned.replace(/=([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        return decodeURIComponent(escape(cleaned));
+      } catch {
+        return cleaned;
+      }
+    }
+
+    function extractOtp(text, subject) {
+      const combined = `${subject || ''}\n${text || ''}`;
+      const matchKeyword = combined.match(/(?:code|kode|otp|verification|verifikasi|pin|passcode)[^0-9]{0,20}\b(\d{4,8})\b/i);
+      if (matchKeyword) return matchKeyword[1];
+      const matchStandalone = combined.match(/\b(\d{6})\b/);
+      return matchStandalone ? matchStandalone[1] : null;
+    }
+
+    function sanitizeHtml(dirty) {
+      const decoded = decodeQuotedPrintable(dirty || '');
+      const doc = new DOMParser().parseFromString(decoded, 'text/html');
+      ['script', 'iframe', 'object', 'embed', 'form', 'base', 'meta', 'link'].forEach(t =>
+        doc.querySelectorAll(t).forEach(el => el.remove())
+      );
+      doc.querySelectorAll('*').forEach(el => {
+        [...el.attributes].forEach(a => {
+          const n = a.name.toLowerCase();
+          const v = (a.value || '').toLowerCase();
+          if (n.startsWith('on') || v.startsWith('javascript:') || v.startsWith('data:text/html')) {
+            el.removeAttribute(a.name);
+          }
+        });
+        if (el.tagName === 'A') {
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+        *{box-sizing:border-box !important;}
+        html,body{margin:0;padding:18px 16px;width:100%;max-width:100%;background:#ffffff;color:#1f2937;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.6;word-wrap:break-word;overflow-wrap:anywhere;}
+        table{width:100% !important;max-width:100% !important;height:auto !important;border-collapse:collapse !important;margin:0 auto !important;}
+        td,th{max-width:100% !important;width:auto !important;word-break:normal !important;padding:6px 4px !important;}
+        img{max-width:100% !important;height:auto !important;}
+        a{color:#2563eb;}
+      </style></head><body>${doc.body.innerHTML}</body></html>`;
+    }
+
+    function renderInbox() {
+      if (!emailsCache.length) {
+        inboxContainer.innerHTML = `
+          <div class="empty-inbox">
+            <svg class="mail-pulse-icon" width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="3"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <span>Waiting for Incoming Messages...</span>
+          </div>`;
+        return;
+      }
+
+      inboxContainer.innerHTML = `<div class="inbox-list">${emailsCache.map(m => `
+        <div class="mail-item" data-id="${escapeHtml(m.id)}">
+          <div class="mail-sender">${escapeHtml(formatSender(m.sender))}</div>
+          <div class="mail-subject">${escapeHtml(m.subject || '(Tanpa Subjek)')}</div>
+          <span class="mail-time">${formatTime(m.created_at)}</span>
+        </div>
+      `).join('')}</div>`;
+
+      inboxContainer.querySelectorAll('.mail-item').forEach(el => {
+        el.addEventListener('click', () => openEmail(el.dataset.id));
+      });
+    }
+
+    async function fetchInbox(manual = false) {
+      try {
+        const res = await fetch(`${API_BASE}/api/emails?address=${encodeURIComponent(getAddress())}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const list = data.emails || [];
+
+        let hasNew = false;
+        list.forEach(m => {
+          if (!knownIds.has(m.id)) {
+            if (firstLoad) hasNew = true;
+            knownIds.add(m.id);
+          }
+        });
+
+        emailsCache = list;
+        firstLoad = true;
+        statusDot.classList.remove('offline');
+        document.getElementById('adminStatCount').textContent = list.length;
+
+        if (!readingEmail) renderInbox();
+        if (hasNew) {
+          playChime();
+          showToast('📩 Pesan baru masuk!');
+        } else if (manual) {
+          showToast('Inbox diperbarui.');
+        }
+      } catch {
+        statusDot.classList.add('offline');
+        statusText.textContent = 'Offline';
+      } finally {
+        countdown = POLL_SECONDS;
+      }
+    }
+
+    async function openEmail(id) {
+      readingEmail = id;
+      inboxContainer.innerHTML = `<div class="empty-inbox">Memuat pesan...</div>`;
+      try {
+        const res = await fetch(`${API_BASE}/api/emails/${encodeURIComponent(id)}?address=${encodeURIComponent(getAddress())}`);
+        if (!res.ok) throw new Error();
+        const { email } = await res.json();
+
+        const rawPlain = decodeQuotedPrintable(email.body_text || '');
+        const otpCode = extractOtp(rawPlain || email.body_html || '', email.subject || '');
+
+        inboxContainer.innerHTML = `
+          <div class="reader-header">
+            <div class="reader-top-actions">
+              <button id="btnBackInbox" class="neu-btn neu-raised-sm" style="padding:6px 12px; font-size:0.78rem;">← Inbox</button>
+              <button id="btnDelMsg" class="neu-btn neu-raised-sm text-danger" style="padding:6px 12px; font-size:0.78rem;">Hapus</button>
+            </div>
+            <div class="reader-subject">${escapeHtml(email.subject || '(Tanpa Subjek)')}</div>
+            <div class="reader-meta">Dari: ${escapeHtml(formatSender(email.sender))} • ${formatTime(email.created_at)}</div>
+          </div>
+          ${otpCode ? `
+          <div class="otp-banner">
+            <div>
+              <span class="otp-label">Kode OTP Terdeteksi</span>
+              <span class="otp-code-text">${escapeHtml(otpCode)}</span>
+            </div>
+            <button id="btnCopyOtp" class="neu-btn neu-raised-sm text-primary" style="padding:8px 14px; font-size:0.8rem;">Salin OTP</button>
+          </div>` : ''}
+          <div id="msgBody" class="reader-iframe-wrap"></div>`;
+
+        if (otpCode) {
+          document.getElementById('btnCopyOtp').addEventListener('click', () => {
+            const ta = document.createElement('textarea');
+            ta.value = otpCode;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(`OTP ${otpCode} disalin!`);
+          });
+        }
+
+        document.getElementById('btnBackInbox').addEventListener('click', () => {
+          readingEmail = null;
+          renderInbox();
+        });
+        document.getElementById('btnDelMsg').addEventListener('click', async () => {
+          await fetch(`${API_BASE}/api/emails/${encodeURIComponent(id)}?address=${encodeURIComponent(getAddress())}`, { method: 'DELETE' });
+          readingEmail = null;
+          showToast('Pesan dihapus.');
+          fetchInbox();
+        });
+
+        const bodyEl = document.getElementById('msgBody');
+        if (email.body_html && email.body_html.trim()) {
+          const iframe = document.createElement('iframe');
+          iframe.className = 'reader-iframe';
+          iframe.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
+          iframe.srcdoc = sanitizeHtml(email.body_html);
+          bodyEl.appendChild(iframe);
+        } else {
+          const txt = document.createElement('div');
+          txt.className = 'reader-text';
+          txt.textContent = rawPlain || '(Pesan kosong)';
+          bodyEl.appendChild(txt);
+        }
+      } catch {
+        inboxContainer.innerHTML = `<div class="empty-inbox">Gagal memuat pesan.</div>`;
+      }
+    }
+
+    function applyAddress(prefix, domain) {
+      currentPrefix = sanitizePrefix(prefix);
+      currentDomain = domain || DEFAULT_DOMAIN;
+      localStorage.setItem('tm_prefix', currentPrefix);
+      localStorage.setItem('tm_domain', currentDomain);
+      emailDisplay.textContent = getAddress();
+      usernameInput.value = '';
+      newForm.classList.remove('open');
+      readingEmail = null;
+      knownIds.clear();
+      firstLoad = false;
+      fetchInbox(true);
+    }
+
+    document.getElementById('btnCopy').addEventListener('click', () => {
+      const addr = getAddress();
+      const ta = document.createElement('textarea');
+      ta.value = addr;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Alamat disalin!');
+    });
+
+    document.getElementById('btnToggleNew').addEventListener('click', () => {
+      newForm.classList.toggle('open');
+      if (newForm.classList.contains('open')) usernameInput.focus();
+    });
+    document.getElementById('btnCancel').addEventListener('click', () => newForm.classList.remove('open'));
+    document.getElementById('btnRandom').addEventListener('click', () => {
+      applyAddress(randomPrefix(), domainSelect.value);
+    });
+    document.getElementById('btnCreate').addEventListener('click', () => {
+      applyAddress(usernameInput.value || randomPrefix(), domainSelect.value);
+    });
+    document.getElementById('btnRefresh').addEventListener('click', () => fetchInbox(true));
+    document.getElementById('btnDeleteInbox').addEventListener('click', () => {
+      if (!emailsCache.length) return showToast('Inbox sudah kosong.');
+      askConfirm('Hapus Inbox', `Hapus semua pesan untuk ${getAddress()}?`, async () => {
+        await fetch(`${API_BASE}/api/emails?address=${encodeURIComponent(getAddress())}`, { method: 'DELETE' });
+        readingEmail = null;
+        showToast('Semua pesan dihapus.');
+        fetchInbox();
+      });
+    });
+
+    document.getElementById('brandHome').addEventListener('click', () => showView(viewMain));
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      showView(adminToken ? viewAdminDash : viewAdminLogin);
+    });
+    document.getElementById('btnBackMain').addEventListener('click', () => showView(viewMain));
+
+    const adminPassInput = document.getElementById('adminPassInput');
+    document.getElementById('btnTogglePass').addEventListener('click', () => {
+      adminPassInput.type = adminPassInput.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('btnAdminLogin').addEventListener('click', () => {
+      const pass = adminPassInput.value.trim();
+      if (!pass) return showToast('Masukkan password admin.');
+      if (pass === 'admin123') {
+        adminToken = 'ok';
+        sessionStorage.setItem('tm_admin_token', adminToken);
+        adminPassInput.value = '';
+        showView(viewAdminDash);
+        showToast('Login Admin berhasil.');
+      } else {
+        showToast('Password salah.');
+      }
+    });
+
+    document.getElementById('btnAdminLogout').addEventListener('click', () => {
+      adminToken = '';
+      sessionStorage.removeItem('tm_admin_token');
+      showView(viewMain);
+    });
+
+    document.getElementById('btnAdminPurge').addEventListener('click', () => {
+      askConfirm('Hapus Semua', 'Yakin hapus semua pesan pada alamat ini?', async () => {
+        await fetch(`${API_BASE}/api/emails?address=${encodeURIComponent(getAddress())}`, { method: 'DELETE' });
+        showToast('Berhasil dibersihkan.');
+        fetchInbox();
+      });
+    });
+
+    emailDisplay.textContent = getAddress();
+    fetchInbox();
+
+    setInterval(() => {
+      countdown--;
+      if (!statusDot.classList.contains('offline')) {
+        statusText.textContent = `${countdown}s`;
+      }
+      if (countdown <= 0) fetchInbox();
+    }, 1000);
+  </script>
+</body>
+</html>
